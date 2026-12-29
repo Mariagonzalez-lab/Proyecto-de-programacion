@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitud de Crédito - Captura de Clientes</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --error: #dc2626;
+      --ok: #15803d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    p.sub { margin: 0 0 24px; color: var(--muted); font-size: 0.95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label { font-weight: 600; font-size: 0.9rem; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary);
+    }
+
+    input:invalid:not(:placeholder-shown),
+    select:invalid.touched {
+      border-color: var(--error);
+    }
+
+    .hint { font-size: 0.8rem; color: var(--muted); }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 11px 18px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+
+    .alert {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      display: none;
+      font-size: 0.92rem;
+    }
+
+    .alert.ok {
+      display: block;
+      background: #dcfce7;
+      color: var(--ok);
+      border: 1px solid #86efac;
+    }
+
+    .alert.err {
+      display: block;
+      background: #fee2e2;
+      color: var(--error);
+      border: 1px solid #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Formulario de Captura y Solicitud de Crédito</h1>
+    <p class="sub">Complete los datos del cliente y los parámetros financieros para evaluación inicial.</p>
+
+    <form id="formCredito" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="nombre">Nombre completo *</label>
+          <input id="nombre" name="nombre" type="text" required minlength="3" placeholder="Ej. María González" />
+        </div>
+
+        <div class="field">
+          <label for="documento">Documento / Identificación *</label>
+          <input
+            id="documento"
+            name="documento"
+            type="text"
+            required
+            pattern="^[VJEG]-?[0-9]{6,9}$"
+            placeholder="Ej. V-12345678"
+          />
+          <span class="hint">Formato: V/J/E/G seguido de 6 a 9 dígitos.</span>
+        </div>
+
+        <div class="field">
+          <label for="correo">Correo electrónico *</label>
+          <input id="correo" name="correo" type="email" required placeholder="cliente@correo.com" />
+        </div>
+
+        <div class="field">
+          <label for="telefono">Teléfono *</label>
+          <input
+            id="telefono"
+            name="telefono"
+            type="tel"
+            required
+            pattern="^\+?[0-9\s\-]{7,15}$"
+            placeholder="Ej. 0414-0000000"
+          />
+        </div>
+
+        <div class="field">
+          <label for="tipoCliente">Tipo de cliente *</label>
+          <select id="tipoCliente" name="tipoCliente" required>
+            <option value="">Seleccione una opción</option>
+            <option value="persona_natural">Persona natural</option>
+            <option value="independiente">Trabajador independiente</option>
+            <option value="pyme">Empresa / PYME</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="destino">Destino del crédito *</label>
+          <select id="destino" name="destino" required>
+            <option value="">Seleccione una opción</option>
+            <option value="capital_trabajo">Capital de trabajo</option>
+            <option value="equipos">Compra de equipos / maquinaria</option>
+            <option value="expansion">Expansión de local</option>
+            <option value="personal">Consumo / personal</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ingresos">Ingresos mensuales (USD) *</label>
+          <input id="ingresos" name="ingresos" type="number" required min="100" step="0.01" placeholder="1200" />
+        </div>
+
+        <div class="field">
+          <label for="monto">Monto solicitado (USD) *</label>
+          <input id="monto" name="monto" type="number" required min="200" max="250000" step="0.01" placeholder="5000" />
+        </div>
+
+        <div class="field">
+          <label for="plazo">Plazo (meses) *</label>
+          <select id="plazo" name="plazo" required>
+            <option value="">Seleccione plazo</option>
+            <option value="6">6 meses</option>
+            <option value="12">12 meses</option>
+            <option value="24">24 meses</option>
+            <option value="36">36 meses</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="observaciones">Observaciones administrativas</label>
+          <textarea id="observaciones" name="observaciones" rows="3" maxlength="300" placeholder="Notas adicionales..."></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Validar y enviar solicitud</button>
+        <button type="reset" class="btn-secondary">Limpiar</button>
+      </div>
+
+      <div id="mensaje" class="alert" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById("formCredito");
+    const mensaje = document.getElementById("mensaje");
+
+    form.querySelectorAll("select").forEach((sel) => {
+      sel.addEventListener("blur", () => sel.classList.add("touched"));
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.querySelectorAll("select").forEach((sel) => sel.classList.add("touched"));
+
+      if (!form.checkValidity()) {
+        const primerInvalido = form.querySelector(":invalid");
+        primerInvalido?.focus();
+        mensaje.className = "alert err";
+        mensaje.textContent = "Revisa los campos marcados. Hay datos incompletos o con formato inválido.";
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      const ingresos = Number(data.ingresos);
+      const monto = Number(data.monto);
+      const plazo = Number(data.plazo);
+      const cuotaEstimada = (monto / plazo).toFixed(2);
+
+      if (monto > ingresos * 12) {
+        mensaje.className = "alert err";
+        mensaje.textContent = `Advertencia: el monto ($${monto}) supera 12 veces los ingresos mensuales declarados.`;
+        return;
+      }
+
+      // Guarda un historial local para demostrar persistencia básica en el navegador
+      const registros = JSON.parse(localStorage.getItem("solicitudes_credito") || "[]");
+      registros.push({ ...data, cuotaEstimada, fecha: new Date().toISOString() });
+      localStorage.setItem("solicitudes_credito", JSON.stringify(registros));
+
+      mensaje.className = "alert ok";
+      mensaje.textContent = `Solicitud validada para ${data.nombre} (${data.documento}). Cuota referencial sin intereses: $${cuotaEstimada}/mes. Guardada localmente (${registros.length} registro(s)).`;
+    });
+
+    form.addEventListener("reset", () => {
+      mensaje.className = "alert";
+      mensaje.textContent = "";
+      form.querySelectorAll("select").forEach((sel) => sel.classList.remove("touched"));
+    });
+  </script>
+</body>
+</html>
